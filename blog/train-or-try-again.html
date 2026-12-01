@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Train, or let it try again? What your agent's own logs can already tell you · Shuhui Qu</title>
+<title>Measuring training against trying again: what your agent's own logs can already tell you · Shuhui Qu</title>
 <meta name="description" content="Three questions a team can answer from its AI agent's log before it post-trains: what to record, how much is enough, and training compared with trying again, counted in tries. With a small tool that runs on your own computer.">
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -18,7 +18,7 @@
 
 <div class="container post">
 <span class="ico logo lg" aria-hidden="true"><img src="../logos/trace-checkup.svg" alt=""></span>
-<h1>Train, or let it try again? What your agent's own logs can already tell you</h1>
+<h1>Measuring training against trying again: what your agent's own logs can already tell you</h1>
 <div class="meta">October 2026</div>
 
 <p>A team runs an AI agent that uses tools: it looks up orders, sends emails, updates records. On some tasks it
@@ -47,8 +47,7 @@ can be said about trying again. Without &ldquo;worked or failed&rdquo;, nothing 
 <h3>2. How much is enough</h3>
 
 <p>Two counts. The first is <b>each task tried at least 8 times, each marked worked or failed</b>. That shows how
-much trying again already fixes, and trying again needs no training, so training has to do better than that to be
-worth it.</p>
+much trying again already fixes, and trying again needs no training, so that is the bar training has to clear.</p>
 
 <p>The second is <b>conversations that worked, and say who decided they worked</b>: an automatic check, a person, or
 a system other than the agent, such as your order database. The report draws its line at about 5,000. Below that,

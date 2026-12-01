@@ -6,7 +6,7 @@
 <title>Trace Check-up</title>
 <meta name="description" content="Trace Check-up helps you post-train your AI agent on the logs you already have: what to collect, the data ready for your training platform, and a check of the trained model on held-out tasks at the same cost.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%236366f1'/%3E%3Cpath d='M13 44h26M13 53h15' fill='none' stroke='%23e0e7ff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M11 25h11l7 8 20-21' fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script>document.documentElement.classList.add("js")</script>
+<script>(function(d){d.classList.add("js");if("IntersectionObserver" in window&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.classList.add("replay")})(document.documentElement)</script>
 <style>
 :root{
   color-scheme:light;
@@ -63,6 +63,7 @@ html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:var(--t-m);line-height:1.625;
   -webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
+a.mail{text-decoration:underline;text-underline-offset:2px}
 h1,h2,h3,h4{margin:0;text-wrap:balance}
 p{margin:0}
 ul,ol{margin:0;padding:0;list-style:none}
@@ -231,6 +232,68 @@ html.js .panel.in{animation:fade var(--dur) var(--ease)}
 .step[aria-selected="true"]:hover{border-top-color:var(--accent)}
 
 
+.term{margin:0;border-radius:var(--r-card);background:var(--code-bg);color:var(--code-ink);overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--code-ink) 12%,transparent);
+  box-shadow:0 24px 48px -24px color-mix(in srgb,var(--mark) 30%,transparent)}
+.term-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2) var(--sp3);padding:var(--sp2) var(--sp3) var(--sp2) var(--sp4);
+  border-bottom:1px solid rgba(255,255,255,.08);font:600 13px/20px var(--sans);color:var(--code-dim)}
+.term-bar .dots{display:inline-flex;gap:6px;flex:none}
+.term-bar .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.term-bar .t{color:var(--code-ink);min-width:0}
+.term-ctl{display:flex;gap:var(--sp2);margin-left:auto}
+.term-ctl[hidden]{display:none}
+.term-ctl button{appearance:none;font:600 13px/1 var(--sans);color:var(--code-ink);background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.18);border-radius:var(--r-pill);min-height:44px;min-width:44px;padding:0 16px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:background-color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.term-ctl button:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32)}
+.term-ctl button:focus-visible{outline:2px solid var(--code-key);outline-offset:2px}
+.term-ctl button svg{width:14px;height:14px;flex:none}
+.term-ctl button[hidden]{display:none}
+.term-ctl .pp .off{display:none}
+.term-ctl .pp[data-paused] .on{display:none}
+.term-ctl .pp[data-paused] .off{display:inline}
+.term-scroll{position:relative}
+html.replay .term-scroll{height:clamp(260px,calc(100vh - 400px),560px);height:clamp(260px,calc(100svh - 400px),560px);overflow:auto}
+html.replay #demo-out{padding-bottom:0}
+html.replay #demo-rest{padding-top:0}
+html.replay .term-more>summary{display:none}
+.term-more>summary{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 var(--sp4) var(--sp3);padding:0 var(--sp3);cursor:pointer;
+  font:600 14px/1.4 var(--sans);color:var(--code-key);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-s);list-style:none}
+.term-more>summary::-webkit-details-marker{display:none}
+.term-more>summary::before{content:"";width:0;height:0;border-left:6px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform var(--dur) var(--ease)}
+.term-more[open]>summary::before{transform:rotate(90deg)}
+.term-more>summary:hover{background:rgba(255,255,255,.06)}
+.term-more>summary:focus-visible{outline:2px solid var(--code-key);outline-offset:2px}
+.term-more[open]>summary{margin-bottom:0}
+.term-scroll.playing{overflow:hidden}
+.term-scroll:focus-visible{outline:2px solid var(--code-key);outline-offset:-2px;border-radius:0}
+.term-out{margin:0;padding:var(--sp4);font:13px/21px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.term-out .l.wait{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.term-out .cmd,.term-out .ask{color:#ffffff}
+.term-out .p{color:var(--code-dim)}
+.term-out .head{color:var(--code-key);font-weight:700}
+.term-out .ok{color:#86efac}
+.term-out .dim{color:var(--code-dim)}
+.term-out .gap{color:var(--code-dim);letter-spacing:.2em}
+.term-out .k::after{content:attr(data-key);display:inline-block;margin-left:6px;padding:0 6px;font:600 11px/16px var(--sans);
+  letter-spacing:.02em;color:var(--code-ink);border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:5px;vertical-align:1px}
+.term-cap{padding:var(--sp2) var(--sp4) var(--sp3);border-top:1px solid rgba(255,255,255,.08);font-size:var(--t-xs);color:var(--code-dim)}
+.term-cap .term-log,.term-cap .term-rough{display:block;margin-top:var(--sp1)}
+.term-end{display:flex;flex-wrap:wrap;gap:var(--sp2);margin-top:var(--sp2)}
+.term-end[hidden]{display:none}
+.term-end button{appearance:none;font:600 13px/1 var(--sans);color:var(--code-ink);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);
+  border-radius:var(--r-pill);min-height:44px;min-width:44px;padding:0 16px;cursor:pointer}
+.term-end button:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32)}
+.term-end button:focus-visible{outline:2px solid var(--code-key);outline-offset:2px}
+.term-end button[hidden]{display:none}
+.term-more:not([open])>summary .fo,.term-more[open]>summary .sh{display:none}
+.app-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp4);margin-top:var(--sp5)}
+.app-notes li{border-top:2px solid var(--line);padding-top:var(--sp3);display:flex;flex-direction:column;gap:6px}
+.app-notes h3{font-size:17px;letter-spacing:-.01em}
+.app-notes p{color:var(--ink-2);font-size:15px}
+.app-notes .chip{align-self:flex-start}
+@media print{.term-out .l.wait{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;clip-path:none;white-space:pre-wrap}html.replay .term-scroll{height:auto;overflow:visible}.term-more>summary{display:none}}
+
 .collect{background:var(--surface);border-block:1px solid var(--line)}
 .callout{display:flex;gap:var(--sp3);align-items:flex-start;padding:var(--sp4) var(--sp5);border-radius:var(--r-s);background:var(--warn-wash);
   border:1px solid var(--warn-line);color:var(--ink);margin-bottom:var(--sp5);max-width:820px}
@@ -272,8 +335,6 @@ html.js .panel.in{animation:fade var(--dur) var(--ease)}
 
 .trust{background:var(--band-bg);color:var(--band-ink)}
 .trust .eyebrow{color:var(--band-accent)}
-.trust .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--band-line);border-radius:var(--r-pill);padding:6px 14px;font-size:var(--t-s);color:var(--band-ink-2)}
-.trust .badge svg{width:16px;height:16px;color:var(--band-accent)}
 .trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp5)}
 .trust-grid li{border-top:1px solid var(--band-line);padding-top:var(--sp4);display:flex;flex-direction:column;gap:var(--sp2)}
 .trust-grid svg{width:22px;height:22px;color:var(--band-accent)}
@@ -335,6 +396,7 @@ html.js .reveal.seen{opacity:1;transform:none}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cards3,.proof,.who-grid{grid-template-columns:1fr}
   .items{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-notes{grid-template-columns:1fr}
   .notes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .counters{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sig{grid-template-columns:1fr}
@@ -348,7 +410,12 @@ html.js .reveal.seen{opacity:1;transform:none}
   .panels{padding:var(--sp4)}
   .counter .v{font-size:24px}
   .row .fig{font-size:24px}
-  .notes,.foot-grid,.trust-grid,.items,.much{grid-template-columns:1fr}
+  .notes,.foot-grid,.trust-grid,.items,.much,.app-notes{grid-template-columns:1fr}
+  .term-out{padding:var(--sp3);font-size:12.5px}
+  #app .sec-head{margin-bottom:var(--sp5)}
+  html.replay .term-scroll{height:clamp(190px,calc(100vh - 480px),480px);height:clamp(190px,calc(100svh - 480px),480px)}
+  .term-more>summary{margin-inline:var(--sp3)}
+  .term-bar .t{flex:1 1 100%;order:3}
   .cmp .lane{grid-template-columns:1fr;gap:6px}
   .file{grid-template-columns:36px minmax(0,1fr)}
   .file .chip{grid-column:2;justify-self:start}
@@ -372,7 +439,9 @@ html.js .reveal.seen{opacity:1;transform:none}
   <symbol id="i-compare" viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="5" width="4" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-open" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <a class="skip" href="#main">Skip to the content</a>
@@ -382,6 +451,7 @@ html.js .reveal.seen{opacity:1;transform:none}
   <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>Trace Check-up</a>
   <nav aria-label="On this page">
     <a class="opt" href="#how">How it works</a>
+    <a class="opt" href="#app">The app</a>
     <a class="opt" href="#collect">What to collect</a>
     <a class="opt" href="#success">Your success check</a>
     <a class="opt" href="#private">Privacy</a>
@@ -396,13 +466,13 @@ html.js .reveal.seen{opacity:1;transform:none}
 <section class="hero wrap" aria-labelledby="hero-h">
   <canvas class="sky" aria-hidden="true"></canvas>
   <p class="eyebrow">For teams that run AI agents</p>
-  <h1 id="hero-h">Post-train your agent on the logs you already have.</h1>
-  <p class="lede">We show what to collect, get the data ready for your training platform, and check the trained model on held-out tasks at the same cost. You train on your own account. Today: the check-up. The rest: coming soon.</p>
+  <h1 id="hero-h">Train your agent better, starting with the logs you already have.</h1>
+  <p class="lede">We help from the data side: what to record and how much, data ready for your platform, and a check of whether training helped. You train on your own account. We don't make models. Today: the check-up. The rest: coming soon.</p>
   <div class="cta">
     <a class="btn primary" href="example-report.html">See an example report</a>
     <a class="btn ghost" href="#collect">See what to collect <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
-  <p class="note">It is open source: the code is published when the first team asks for it. Want to discuss? Email shuhuiq＠stanford.edu</p>
+  <p class="note">Join the waitlist: email <span class="mail">shuhuiq＠stanford.edu</span></p>
 </section>
 
 <section class="strip" aria-label="Formats it reads">
@@ -433,11 +503,11 @@ html.js .reveal.seen{opacity:1;transform:none}
         <li data-step="1" class="on">Readings <span class="chip today"><svg aria-hidden="true"><use href="#i-check"/></svg>Today</span></li>
         <li data-step="2">Check-up <span class="chip today"><svg aria-hidden="true"><use href="#i-check"/></svg>Today</span></li>
         <li class="grp" aria-hidden="true">Your training platform</li>
-        <li data-step="3">Data to send <span class="chip part">In part</span></li>
-        <li data-step="3">Success check <span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></li>
-        <li data-step="3">Held-out tasks <span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></li>
+        <li data-step="3">Data to send <span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></li>
+        <li data-step="3">Success check <span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></li>
+        <li data-step="3">Held-out tasks (not trained on) <span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></li>
         <li class="grp" aria-hidden="true">After training</li>
-        <li data-step="4">Compare <span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></li>
+        <li data-step="4">Compare <span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></li>
         <li class="who">Runs on your computer. Nothing is uploaded.</li>
       </ul>
 
@@ -448,7 +518,7 @@ html.js .reveal.seen{opacity:1;transform:none}
             <div class="counter"><span class="k">Conversations</span><span class="v num">16</span><span class="s">32 actions</span></div>
             <div class="counter"><span class="k">Worked, checked</span><span class="v num">11</span><span class="s">each decided by a check</span></div>
             <div class="counter"><span class="k">Tasks tried 8+ times</span><span class="v num">2</span><span class="s">12 needed</span></div>
-            <div class="counter"><span class="k">Held-out tasks</span><span class="v num" aria-label="none yet">—</span><span class="s">Coming soon</span></div>
+            <div class="counter"><span class="k">Held-out tasks</span><span class="v num">1</span><span class="s">of 2, set aside by the check-up</span></div>
           </div>
           <div class="sig">
             <div class="feed">
@@ -463,8 +533,7 @@ html.js .reveal.seen{opacity:1;transform:none}
             <div>
               <div class="snip">
                 <p class="snip-h"><span class="t">Your logs, today</span><span class="chip today"><svg aria-hidden="true"><use href="#i-check"/></svg>Today</span></p>
-<pre><span class="k">trace2wm-telemetry</span> report \
-  --logs agent.jsonl --customer --html</pre>
+<pre>Your log file: agent.jsonl → the check-up</pre>
               </div>
               <div class="snip">
                 <p class="snip-h"><span class="t">Or record as it runs</span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></p>
@@ -479,34 +548,34 @@ html.js .reveal.seen{opacity:1;transform:none}
         </div>
 
         <div class="panel" id="p2" role="tabpanel" aria-labelledby="s2" tabindex="0">
-          <div class="panel-h"><div class="l"><h3>Check-up</h3><span class="chip today"><svg aria-hidden="true"><use href="#i-check"/></svg>Today</span></div><span class="sub">About a minute</span></div>
+          <div class="panel-h"><div class="l"><h3>Check-up</h3><span class="chip today"><svg aria-hidden="true"><use href="#i-check"/></svg>Today</span></div><span class="sub">Same made-up log</span></div>
           <div class="rows">
-            <div class="row"><div><p class="q">What to record</p><p class="a">10 of 11 things recorded</p></div><p class="fig num">10/11</p>
-              <div class="meter" role="img" aria-label="10 of 11 recorded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div></div>
-            <div class="row"><div><p class="q">Enough to train?</p><p class="a">11 conversations worked; can't tell below 5,000</p></div><p class="fig num">11</p></div>
-            <div class="row"><div><p class="q">Tasks tried 8 times</p><p class="a">Collect 10 more tasks, each tried 8 times. Until then: can't tell yet</p></div><p class="fig num">2/12</p>
-              <div class="seg" aria-label="Verdict"><span>Could help</span><span class="on" aria-current="true">Can't tell yet</span><span>Trying again is enough</span></div></div>
+            <div class="row"><div><p class="q">What to record</p><p class="a">10 of the 11 basic things recorded. For training, the report lists 10 other things to add, like the number of tasks, who plays the customer and temperature (how random answers are)</p></div><p class="fig num">10/11</p>
+              <div class="meter" role="img" aria-label="10 of the 11 basic things recorded"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i></div></div>
+            <div class="row"><div><p class="q">Enough to train?</p><p class="a">6 conversations worked on the tasks used for training (11 in all). Collect toward about 500</p></div><p class="fig num">6</p></div>
+            <div class="row"><div><p class="q">Tasks tried 8+ times</p><p class="a">Pick 11 new tasks, each tried 8 times: then this reaches 12, and the held-out tasks reach 12 too. Until then: can't tell yet</p></div><p class="fig num">2/12</p>
+              <div class="seg" aria-label="Verdict"><span>Training could help</span><span class="on" aria-current="true">Can't tell yet</span><span>Already works when it tries again</span></div></div>
           </div>
         </div>
 
         <div class="panel" id="p3" role="tabpanel" aria-labelledby="s3" tabindex="0">
-          <div class="panel-h"><div class="l"><h3>Your training platform</h3><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></div><span class="sub">Inkling on Tinker first</span></div>
+          <div class="panel-h"><div class="l"><h3>Your training platform</h3><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></div><span class="sub">Inkling on Tinker first</span></div>
           <ul class="files">
-            <li class="file"><span class="ic"><svg aria-hidden="true"><use href="#i-file"/></svg></span><div><p class="n">train.jsonl</p><p class="d">The conversations that worked and were checked, in the format your platform reads. Today the report marks which conversations worked; the file is coming soon.</p></div><span class="chip part">In part</span></li>
-            <li class="file"><span class="ic"><svg aria-hidden="true"><use href="#i-target"/></svg></span><div><p class="n">success_check.py</p><p class="d">Your success check: a draft made from the checks already in your log. You own it and can change it.</p></div><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></li>
-            <li class="file"><span class="ic"><svg aria-hidden="true"><use href="#i-split"/></svg></span><div><p class="n">heldout_tasks.txt</p><p class="d">Tasks kept out of training, split by task name, so the comparison after training is fair. Too few tasks, and it says so.</p></div><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></li>
+            <li class="file"><span class="ic"><svg aria-hidden="true"><use href="#i-file"/></svg></span><div><p class="n">train.jsonl</p><p class="d">The conversations that worked and were checked, in the format your platform reads. The app writes this file; the app is coming soon.</p></div><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></li>
+            <li class="file"><span class="ic"><svg aria-hidden="true"><use href="#i-target"/></svg></span><div><p class="n">success_check.py</p><p class="d">Your success check: a draft made from the checks already in your log. You own it and can change it.</p></div><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></li>
+            <li class="file"><span class="ic"><svg aria-hidden="true"><use href="#i-split"/></svg></span><div><p class="n">heldout_tasks.txt</p><p class="d">Tasks kept out of training, split by task name, so the comparison after training is fair. Too few tasks, and it says so.</p></div><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></li>
           </ul>
           <p class="submit"><svg aria-hidden="true"><use href="#i-key"/></svg>You submit the files with your own account. We never see your keys.</p>
           <p class="cap">We add training platforms one at a time, and Tinker is first. The same files are meant for other platforms as they are added.</p>
         </div>
 
         <div class="panel" id="p4" role="tabpanel" aria-labelledby="s4" tabindex="0">
-          <div class="panel-h"><div class="l"><h3>Check the trained model</h3><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></div><span class="sub">On the held-out tasks</span></div>
+          <div class="panel-h"><div class="l"><h3>Check the trained model</h3><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></div><span class="sub">On the held-out tasks</span></div>
           <div class="cmp" role="img" aria-label="An empty comparison, coming soon: the untrained agent trying again, against the trained agent, on the same tasks">
             <div class="lane"><span>Untrained, tries again</span><span class="bar"></span></div>
             <div class="lane"><span>Trained, one try</span><span class="bar"></span></div>
           </div>
-          <p class="cmp-note">Bring back the trained agent's log. It is checked on the held-out tasks against the untrained agent trying again at the same cost. With too few tasks, it says it can't tell yet.</p>
+          <p class="cmp-note">Bring back the trained agent's log. Did training really help? It is checked on held-out tasks against your untrained agent, given the same cost to try again. With too few tasks, it says it can't tell yet.</p>
         </div>
       </div>
     </div>
@@ -515,9 +584,148 @@ html.js .reveal.seen{opacity:1;transform:none}
   <div class="steps" role="tablist" aria-label="Steps">
     <button class="step" role="tab" id="s1" aria-controls="p1" aria-selected="true" type="button"><span class="n">01</span><span class="t">Read your log</span><span class="d">Point it at the logs you already have. It shows what to collect next. Coming soon: a few lines that record as your agent runs.</span><span class="chip today"><svg aria-hidden="true"><use href="#i-check"/></svg>Today</span></button>
     <button class="step" role="tab" id="s2" aria-controls="p2" aria-selected="false" type="button" tabindex="-1"><span class="n">02</span><span class="t">Check-up</span><span class="d">What your log has, what is missing, and how much more to collect before training.</span><span class="chip today"><svg aria-hidden="true"><use href="#i-check"/></svg>Today</span></button>
-    <button class="step" role="tab" id="s3" aria-controls="p3" aria-selected="false" type="button" tabindex="-1"><span class="n">03</span><span class="t">Get the data ready</span><span class="d">The data to send, your success check and the held-out tasks, as files for your platform. You submit them.</span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></button>
-    <button class="step" role="tab" id="s4" aria-controls="p4" aria-selected="false" type="button" tabindex="-1"><span class="n">04</span><span class="t">Check the trained model</span><span class="d">On held-out tasks, against the untrained agent trying again at the same cost.</span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></button>
+    <button class="step" role="tab" id="s3" aria-controls="p3" aria-selected="false" type="button" tabindex="-1"><span class="n">03</span><span class="t">Get the data ready</span><span class="d">The data to send, your success check and the held-out tasks, as files for your platform. You submit them.</span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></button>
+    <button class="step" role="tab" id="s4" aria-controls="p4" aria-selected="false" type="button" tabindex="-1"><span class="n">04</span><span class="t">Check the trained model</span><span class="d">Did training really help? It is checked on held-out tasks against your untrained agent, given the same cost to try again.</span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></button>
   </div>
+</section>
+
+<section class="band wrap" id="app" aria-labelledby="app-h" style="padding-top:0">
+  <div class="sec-head reveal"><div>
+    <p class="eyebrow">The app</p>
+    <h2 class="h2" id="app-h">See the app in your terminal</h2>
+    <p class="lede">The terminal app comes first. Below is a replay of what it printed on a made-up log: the check-up, your success check and the files for your training platform. In it, RL is reinforcement learning. Not public yet: join the waitlist (email below). A web version is coming soon.</p>
+  </div></div>
+  <figure class="term reveal" id="demo">
+    <div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="t">trace-checkup · a made-up log</span>
+      <span class="term-ctl" hidden><button class="pp" type="button"><span class="on"><svg aria-hidden="true"><use href="#i-pause"/></svg>Pause</span><span class="off"><svg aria-hidden="true"><use href="#i-play"/></svg>Play</span></button><button class="rp" type="button"><svg aria-hidden="true"><use href="#i-replay"/></svg>Replay</button></span></div>
+    <div class="term-scroll" role="region" aria-label="What the app printed"><pre class="term-out" id="demo-out"><span class="l cmd"><span class="p">$ </span>trace-checkup setup --into checkup --log ~/demo/logs/support.jsonl --yes
+</span><span class="l">It writes checkup/checkup.json and checkup/state.json: your log, language, platform and file names. No key, ever.
+</span><span class="l">Project made in checkup. Next: trace-checkup --project checkup
+</span><span class="l cmd"><span class="p">$ </span>trace-checkup --project checkup
+</span><span class="l">Trace Check-up: read the logs you already have, and get them ready for training.
+</span><span class="l">Files stay on this computer. We never train, never call an AI model, and never ask for a key.
+</span><span class="l">Project: ~/demo/en/checkup    Language: English (type /lang zh for Chinese)
+</span><span class="l">
+</span><span class="l">  [x] 1 Your log                                 ~/demo/logs/support.jsonl
+</span><span class="l">  [ ] 2 Check-up
+</span><span class="l">  [ ] 3 Your success check
+</span><span class="l">  [ ] 4 Files for your training platform
+</span><span class="l">  [ ] 5 Train on your platform, then come back   waiting for you
+</span><span class="l">  [ ] 6 Test cases
+</span><span class="l">  [ ] 7 Compare after training
+</span><span class="l">
+</span><span class="l">Next: 2 Check-up. Press Enter to start it, or type /help.
+</span><span class="l ask"><span class="p">trace-checkup&gt; </span><span class="k" data-key="Enter"></span>
+</span><span class="l">
+</span><span class="l head">Step 2: Check-up
+</span><span class="l">The check-up reads your log: what it records, what is missing, what to record next, and what training on it still needs. The same run keeps some tasks out of training, to test on after training.
+</span><span class="l dim">It runs, in ~/demo/en/checkup:
+</span><span class="l dim">  trace2wm-telemetry report --logs ~/demo/logs/support.jsonl --logs-into imported --logs-run-id checkup --customer --html report.html --out report.json --holdout-out split.json
+</span><span class="l gap">…
+</span><span class="l">Run it? [y/N] y
+</span><span class="l dim">Running report …
+</span><span class="l ok">Done: step 2.
+</span><span class="l">Written: report.html, report.json, split.json, imported/checkup
+</span><span class="l">  Diagnosis: First record in the log the pass/fail rule that already decides each try; then the agent can try again when a try fails.
+</span><span class="l">  Next: Ask your engineer to log the automatic pass/fail rule that already decides each try, so it can run again (field success_check).
+</span><span class="l">  In every 100 tasks:
+</span><span class="l">    ① Try again                           [........##]  84 to 100
+</span><span class="l">    ② Training                            [..#####...]  after training, first try: estimate 26 to 66
+</span><span class="l">    ③ Simulated environment (fake tools)  answers 1 step right; 2 in a row needed
+</span><span class="l">    ④ Reinforcement learning (RL)         needs ③ first
+</span><span class="l">  What each card rests on is in report.html.
+</span><span class="l">  Held-out list: 12 of 20 tasks are kept out of training (split.json).
+</span><span class="l">Read it: open report.html in your web browser. It works offline.</span></pre><details class="term-more" id="demo-more"><summary><span class="sh">Show the whole run (122 lines)</span><span class="fo">Fold the run (122 lines)</span></summary><pre class="term-out" id="demo-rest"><span class="l">
+</span><span class="l">Next: 3 Your success check. Press Enter to start it, or type /help.
+</span><span class="l ask"><span class="p">trace-checkup&gt; </span><span class="k" data-key="Enter"></span>
+</span><span class="l">
+</span><span class="l head">Step 3: Your success check
+</span><span class="l">Your success check is a small file you own. It says how well one conversation went. A first draft is written from your log; you read it and change it.
+</span><span class="l gap">…
+</span><span class="l">Run it? [y/N] y
+</span><span class="l dim">Running success-check draft …
+</span><span class="l">  160 conversations, 160 with an outcome; 160 decided by a check, a person or your system (89 worked, 71 failed).
+</span><span class="l">  Rules for all 20 tasks. Read every rule before you use it.
+</span><span class="l">Written: success_check.py
+</span><span class="l">Read success_check.py and change it where it is wrong. Then type /success-check to test it.
+</span><span class="l">
+</span><span class="l">Next: 3 Your success check. Press Enter to start it, or type /help.
+</span><span class="l ask"><span class="p">trace-checkup&gt; </span><span class="k" data-key="Enter"></span>
+</span><span class="l">
+</span><span class="l head">Step 3: Your success check
+</span><span class="l">Your success check runs on your log, on this computer; then this says what to do next. It is your own code: run only a file you trust.
+</span><span class="l gap">…
+</span><span class="l">Run it? [y/N] y
+</span><span class="l dim">Running success-check test …
+</span><span class="l ok">Done: step 3.
+</span><span class="l">Written: success_check.result.json, success_check.scores.jsonl
+</span><span class="l">  160 conversations in your log already have an outcome decided by a check, a person or your system, so you already have a success check.
+</span><span class="l">  Next: fix the rules in success_check.py first. Now 44 conversations that failed are marked as worked. Then type /success-check.
+</span><span class="l">  After that, if you want the model to learn from what worked and what failed (for example reinforcement learning), go on to step 4. It writes draft code for your training platform to success_check_export/.
+</span><span class="l">  Against the 160 decided outcomes: it agrees on 116 and disagrees on 44; no score on 0. Too easy (a failure marked as worked): 44; too hard (a success marked as failed): 0. The full table: output/success_check.txt.
+</span><span class="l">
+</span><span class="l">Next: 4 Files for your training platform. Press Enter to start it, or type /help.
+</span><span class="l ask"><span class="p">trace-checkup&gt; </span><span class="k" data-key="Enter"></span>
+</span><span class="l">
+</span><span class="l head">Step 4: Files for your training platform
+</span><span class="l">The files for your training platform: every conversation, marked worked, failed or not marked, and one file for each kind of training. The held-out files are for validation only. You upload them with your own account; nothing is sent from here.
+</span><span class="l gap">…
+</span><span class="l">Run it? [y/N] y
+</span><span class="l dim">Running export …
+</span><span class="l dim">Running success-check export …
+</span><span class="l ok">Done: step 4.
+</span><span class="l">Written: export, success_check_export
+</span><span class="l">  All 160 conversations are written to export, each marked worked, failed or not marked.
+</span><span class="l">  To copy what worked: train.jsonl (heldout.jsonl: for validation only).
+</span><span class="l">  To learn from what worked and what failed, with your success check or these marks: all_train.jsonl (all_heldout.jsonl: for validation only).
+</span><span class="l">  To learn from pairs, a try that worked and one that failed on the same task: pairs_train.jsonl (pairs_heldout.jsonl: for validation only).
+</span><span class="l">  Counts: 64 in all_train.jsonl and 96 in all_heldout.jsonl (89 worked, 71 failed, 0 not marked); 35 in train.jsonl and 54 in heldout.jsonl.
+</span><span class="l">  Pairs: 45 in pairs_train.jsonl and 68 in pairs_heldout.jsonl.
+</span><span class="l gap">…
+</span><span class="l">  Set a spending limit on your training platform before you start.
+</span><span class="l">  The Tinker files are a draft: read output/export.txt before you use them.
+</span><span class="l gap">…
+</span><span class="l">heldout.jsonl is for validation only: never train on it, or the test after training says nothing.
+</span><span class="l">Does your platform pick the best checkpoint (a saved version) or stop early by validation loss (how wrong the model is on held-out conversations)? Turn that off, or only watch the loss. Otherwise the model is tuned on these tasks, and the test after training looks better than it is.
+</span><span class="l">
+</span><span class="l">Next: 5 Train on your platform, then come back. Press Enter to start it, or type /help.
+</span><span class="l ask"><span class="p">trace-checkup&gt; </span>/trained
+</span><span class="l">
+</span><span class="l head">Step 5: Train on your platform, then come back
+</span><span class="l">First, the Tinker files, from your log: the settings, the cost and the training script. You run the script with your own Tinker account. We never train.
+</span><span class="l gap">…
+</span><span class="l">Run it? [y/N] <span class="k" data-key="Enter"></span>
+</span><span class="l">Nothing written.
+</span><span class="l">
+</span><span class="l">Upload the file for your kind of training to your training platform, with your own account: export/train.jsonl, export/all_train.jsonl or export/pairs_train.jsonl.
+</span><span class="l">heldout.jsonl is for validation only: never train on it, or the test after training says nothing.
+</span><span class="l">Does your platform pick the best checkpoint (a saved version) or stop early by validation loss (how wrong the model is on held-out conversations)? Turn that off, or only watch the loss. Otherwise the model is tuned on these tasks, and the test after training looks better than it is.
+</span><span class="l">Set a spending limit on your platform before you start.
+</span><span class="l">We never train, and we never see your account or your key.
+</span><span class="l">Coming soon: one-click training or connecting your account; running the test cases on your trained Tinker model from here (cases run).
+</span><span class="l">When you have trained, give the path of the trained agent's log (Enter: come back later): <span class="k" data-key="Enter"></span>
+</span><span class="l">Nothing written. Come back when you have trained: /trained.
+</span><span class="l">
+</span><span class="l">Next: 5 Train on your platform, then come back. Press Enter to start it, or type /help.
+</span><span class="l ask"><span class="p">trace-checkup&gt; </span>/status
+</span><span class="l">  [x] 1 Your log                                 ~/demo/logs/support.jsonl
+</span><span class="l">  [x] 2 Check-up                                 report.html
+</span><span class="l">  [x] 3 Your success check                       success_check.result.json
+</span><span class="l">  [x] 4 Files for your training platform         export
+</span><span class="l">  [ ] 5 Train on your platform, then come back   waiting for you
+</span><span class="l">  [ ] 6 Test cases
+</span><span class="l">  [ ] 7 Compare after training
+</span><span class="l">
+</span><span class="l">Next: 5 Train on your platform, then come back. Press Enter to start it, or type /help.
+</span><span class="l ask"><span class="p">trace-checkup&gt; </span>/quit
+</span><span class="l">Your steps are saved in state.json. Run trace-checkup again to go on.</span></pre></details></div>
+    <figcaption class="term-cap"><span>Every line is the app's own output or a command typed into it; “…” marks lines left out. Paths are shortened to ~/demo.</span><span class="term-log">This replay uses a different made-up log (20 tasks, 160 conversations), not the one in the readings and the example report (2 tasks, 16 conversations).</span><span class="term-end" hidden><button class="fold" type="button">Fold the run</button><button class="rp2" type="button">Replay</button></span></figcaption>
+  </figure>
+  <ul class="app-notes">
+    <li class="reveal"><h3>It asks before it writes</h3><p>Each step says what it will write, and waits for your yes. Your log is only read.</p></li>
+    <li class="reveal"><h3>You train on your own account</h3><p>It writes the files; you upload them to your training platform. It never trains and never asks for a key.</p></li>
+    <li class="reveal"><h3>Getting the app</h3><p>Not public yet.</p><p>Join the waitlist: email <span class="mail">shuhuiq＠stanford.edu</span></p><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></li>
+  </ul>
 </section>
 
 <section class="band wrap collect" id="collect" aria-labelledby="collect-h">
@@ -532,19 +740,19 @@ html.js .reveal.seen{opacity:1;transform:none}
       <li class="item"><span class="no num">02</span><p>Every action: which tool, and what was sent to it</p></li>
       <li class="item often"><span class="no num">03</span><p>What came back from each action, exactly as it was, errors and empty answers too</p><span class="chip miss"><svg aria-hidden="true"><use href="#i-flag"/></svg>Often missing</span></li>
       <li class="item often"><span class="no num">04</span><p>A task name: the same name every time the same kind of job is done</p><span class="chip miss"><svg aria-hidden="true"><use href="#i-flag"/></svg>Often missing</span></li>
-      <li class="item often"><span class="no num">05</span><p>Whether each conversation worked: yes or no, or a score from 0 to 1, and who decided it (an automatic check as it ran, or a person afterwards)</p><span class="chip miss"><svg aria-hidden="true"><use href="#i-flag"/></svg>Often missing</span></li>
+      <li class="item often"><span class="no num">05</span><p>Whether each conversation worked (yes, no or a score from 0 to 1), and who decided: a check as it ran, or a person later</p><span class="chip miss"><svg aria-hidden="true"><use href="#i-flag"/></svg>Often missing</span></li>
       <li class="item"><span class="no num">06</span><p>Everything the person said to the agent, the first message and any later ones</p></li>
       <li class="item"><span class="no num">07</span><p>The same task tried at least 8 times, each marked worked or failed</p></li>
       <li class="item"><span class="no num">08</span><p>The instructions (system prompt) and the list of tools the agent had in each conversation, as they were then, with what each tool needs</p></li>
       <li class="item"><span class="no num">09</span><p>Which AI model (and version) ran the conversation</p></li>
-      <li class="item"><span class="no num">10</span><p>How many tokens each conversation used, input and output</p></li>
+      <li class="item"><span class="no num">10</span><p>How many tokens (the units a model bills by) each conversation used, input and output</p></li>
       <li class="item"><span class="no num">11</span><p>Optional: a copy of the records the agent will work on, taken before it starts</p></li>
   </ol>
   <h3 class="how-much-h reveal">How much</h3>
   <ul class="much">
-    <li class="reveal"><span class="big num">8</span><span class="unit">tries per task</span><p>Each task tried 8 times, each marked worked or failed: then you can see how much trying again already fixes.</p></li>
-    <li class="reveal"><span class="big num">5,000</span><span class="unit">conversations that worked</span><p>About 5,000, each saying who decided it worked, before training. Below this, published results go both ways (MUA-RL, arXiv 2508.18669; ToolRL, arXiv 2504.13958).</p></li>
-    <li class="reveal"><span class="big">Many</span><span class="unit">different tasks</span><p>Many different tasks tell you more than many copies of a few.</p></li>
+    <li class="reveal"><span class="big num">8</span><span class="unit">tries per task</span><p>Each task tried 8 times, each marked worked or failed: then you know the bar training has to clear.</p></li>
+    <li class="reveal"><span class="big num">500</span><span class="unit">conversations that worked</span><p>About 500 on the tasks used for training, each saying who decided it worked. Below this, small models often don't learn the answer format yet (FireAct, arXiv 2310.05915).</p></li>
+    <li class="reveal"><span class="big num">12+</span><span class="unit">different tasks</span><p>At least 12 different tasks: with fewer, the report can't tell how much trying again adds.</p></li>
   </ul>
 </section>
 
@@ -555,7 +763,7 @@ html.js .reveal.seen{opacity:1;transform:none}
     <p class="lede">The rule that scores your agent's work belongs to you. We help you write it down, test it on your log, and take it to your platform.</p>
   </div></div>
   <ul class="cards3">
-    <li class="card lead reveal"><div class="top"><span class="ic"><svg aria-hidden="true"><use href="#i-target"/></svg></span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></div>
+    <li class="card lead reveal"><div class="top"><span class="ic"><svg aria-hidden="true"><use href="#i-target"/></svg></span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>In the app · coming soon</span></div>
       <h3>Your own success check</h3>
       <p>A scoring rule you own and can change, with versions. We draft it from the checks already in your log. It scores your log on your computer and goes with you to your platform.</p>
       <pre class="rule" aria-label="Example of a success check, a sketch"><span class="c"># success_check.py · v1 · yours</span>
@@ -563,10 +771,10 @@ html.js .reveal.seen{opacity:1;transform:none}
     <span class="k">return</span> refund_matches_order(conversation)</pre></li>
     <li class="card reveal"><div class="top"><span class="ic"><svg aria-hidden="true"><use href="#i-app"/></svg></span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></div>
       <h3>One app on your computer</h3>
-      <p>Record, check-up, your success check, the files for your platform and the comparison after training, in one app that runs on your computer.</p></li>
+      <p>The terminal app comes first. <a href="#app">See the replay above.</a> It does the check-up, your success check, the files for your platform and the comparison after training. Not public yet: join the waitlist (email below). A web version is coming soon.</p></li>
     <li class="card reveal"><div class="top"><span class="ic"><svg aria-hidden="true"><use href="#i-compare"/></svg></span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></div>
       <h3>Compare it yourself</h3>
-      <p>The app calls your trained model through your own Tinker account, from your computer, on tasks it was not trained on. Or train a small model and download it: Inkling-Small is too large for a laptop.</p></li>
+      <p>The app calls your trained model through your own Tinker account, from your computer, on tasks it was not trained on. To compare on your laptop instead, train a smaller model and download it: Inkling-Small is too large for a laptop.</p></li>
     <li class="card reveal"><div class="top"><span class="ic"><svg aria-hidden="true"><use href="#i-key"/></svg></span><span class="chip soon"><svg aria-hidden="true"><use href="#i-clock"/></svg>Coming soon</span></div>
       <h3>One-click training, or connect your training account</h3>
       <p>Start training from the app, or connect your account. Training still runs on your platform, with your account.</p></li>
@@ -576,13 +784,13 @@ html.js .reveal.seen{opacity:1;transform:none}
 <section class="band wrap" aria-labelledby="src-h" style="padding-top:0">
   <div class="proof">
     <figure class="quote reveal">
-      <blockquote>“Record 10 more tasks, each tried 8 times and marked worked or failed.”</blockquote>
+      <blockquote>“Have operations pick 11 common customer requests as new tasks, like change_address, refund_order; run each 8 times on a test system. Then both the tasks with 8 tries and the test tasks reach 12.”</blockquote>
       <figcaption>The next step in the example report, on a made-up log</figcaption>
     </figure>
     <div class="reveal">
       <p class="eyebrow">Sources</p>
       <h2 class="h2" id="src-h">Every sentence points to its source</h2>
-      <p class="lede">Each sentence rests on a reading from your own log or on a published result, named with its paper. When there isn't enough to go on, it says it can't tell yet.</p>
+      <p class="lede">Each sentence rests on a reading from your log, a published result named with its paper, or a rule of thumb marked as ours. When there is little to go on, an estimate still comes as a range, labelled with how sure it is and how to get surer. A reading it can't measure yet says so, and why.</p>
       <ul class="src" aria-label="Published results the forecast cites">
         <li><span class="who">Yue et al.</span><span class="id">arXiv 2504.13837</span></li>
         <li><span class="who">Tool-N1</span><span class="id">arXiv 2505.00024</span></li>
@@ -594,6 +802,7 @@ html.js .reveal.seen{opacity:1;transform:none}
         <li><span class="who">ToolRM</span><span class="id">arXiv 2509.11963</span></li>
         <li><span class="who">Qwen3</span><span class="id">arXiv 2505.09388</span></li>
         <li><span class="who">Yang and Chen</span><span class="id">arXiv 2609.22547</span></li>
+        <li><span class="who">FireAct</span><span class="id">arXiv 2310.05915</span></li>
       </ul>
     </div>
   </div>
@@ -606,7 +815,6 @@ html.js .reveal.seen{opacity:1;transform:none}
         <p class="eyebrow">Privacy</p>
         <h2 class="h2" id="trust-h">Your log stays on your computer.</h2>
       </div>
-      <p class="badge"><svg aria-hidden="true"><use href="#i-open"/></svg>Open source · code published when the first team asks</p>
     </div>
     <ul class="trust-grid">
       <li class="reveal"><svg aria-hidden="true"><use href="#i-laptop"/></svg><h3>It runs on your computer</h3><p>Nothing is uploaded to us or to anyone else.</p></li>
@@ -621,12 +829,11 @@ html.js .reveal.seen{opacity:1;transform:none}
   <div class="who-grid">
     <div class="reveal">
       <p class="eyebrow">About</p>
-      <h2 class="h2" id="who-h">Open source</h2>
+      <h2 class="h2" id="who-h">About</h2>
       <p class="lede">A small project. We sell neither training nor computing power, and no training platform pays us.</p>
     </div>
     <div class="who-card reveal">
-      <p><b>It is open source:</b> the code is published when the first team asks for it.</p>
-      <p>Want to discuss? Email shuhuiq＠stanford.edu</p>
+      <p>Join the waitlist: email <span class="mail">shuhuiq＠stanford.edu</span></p>
     </div>
   </div>
 </section>
@@ -639,7 +846,7 @@ html.js .reveal.seen{opacity:1;transform:none}
   <ul class="notes">
     <li class="reveal"><a class="note-card" href="../blog/train-or-try-again.html">
       <span class="art" aria-hidden="true"><svg viewBox="0 0 160 90"><path d="M10 70h40l20-30 20 18 30-40h30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="body"><span class="kind">October 2026</span><h3>Train, or let it try again? What your agent's own logs can already tell you</h3></span></a></li>
+      <span class="body"><span class="kind">October 2026</span><h3>Measuring training against trying again: what your agent's own logs can already tell you</h3></span></a></li>
     <li class="reveal"><a class="note-card" href="../blog/before-you-train-on-agent-logs.html">
       <span class="art" aria-hidden="true"><svg viewBox="0 0 160 90"><path d="M50 22l8 8 16-16M50 46l8 8 16-16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 24h30M86 48h22M50 70h66" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span>
       <span class="body"><span class="kind">October 2026</span><h3>Getting your agent's logs ready for post-training</h3></span></a></li>
@@ -657,29 +864,29 @@ html.js .reveal.seen{opacity:1;transform:none}
   <div class="faq">
     <details><summary>Will you train a model for us?</summary><p>Training runs on the platform you choose, with your own account. We get the data ready: what to send, a success check and the held-out tasks, as files you submit (coming soon). Then we help you check the trained model (also coming soon).</p></details>
     <details><summary>Do training platforms pay you?</summary><p>No. We sell neither training nor computing power, and no platform pays us. So the advice doesn't depend on which platform you pick.</p></details>
-    <details><summary>How sure is the forecast?</summary><p>It gives a direction and a range, never a single number. Each card says how sure it is, what it rests on and what would change it. With too little to go on, it says it can't tell.</p></details>
-    <details><summary>What does “at the same cost” mean?</summary><p>Letting the agent try a task again until it works takes more tries. The report counts on your log how many tries that takes on average, and weighs training against it: one try against that many. Comparing in money in the report: coming soon.</p></details>
-    <details><summary>When is trying again not an option?</summary><p>When the agent can't tell, as it runs, that a try failed, or when its actions change records and aren't safe to do twice, such as a refund paid twice. The report asks you about both.</p></details>
+    <details><summary>How sure is the forecast?</summary><p>Every estimate comes with a range, not a single number alone. Each card says how sure it is, what it rests on and what would change it. When there is little to go on, an estimate still comes as a range, labelled with how sure it is and how to get surer. A reading it can't measure yet says so, and why.</p></details>
+    <details><summary>What does “at the same cost” mean?</summary><p>Letting the agent try a task again until it works takes more tries. The report counts on your log how many tries that takes on average, and how many tasks then work. The trained agent should get as many to work with one try. Comparing in money in the report: coming soon.</p></details>
+    <details><summary>When is trying again not an option?</summary><p>When the agent can't tell, as it runs, that a try failed. When its actions change records and aren't safe twice, such as a refund paid twice. When the customer must answer mid-conversation, and no one answers a retry. The report checks each one.</p></details>
     <details><summary>What does my log need to have?</summary><p>Each conversation, every action the agent took and what came back, and ideally whether the task worked and who decided that. The report lists what is missing.</p></details>
-    <details><summary>Who can see my log?</summary><p>No one. It is read on this computer and not sent anywhere.</p></details>
+    <details><summary>Who can see my log?</summary><p>Only you. It is read on this computer and not sent anywhere.</p></details>
   </div>
 </section>
 
 <section class="band wrap end" aria-labelledby="end-h">
-  <h2 class="h2" id="end-h">Post-train your agent on the logs you already have.</h2>
+  <h2 class="h2" id="end-h">Train your agent better, starting with the logs you already have.</h2>
   <div class="cta">
     <a class="btn primary" href="example-report.html">See an example report</a>
     <a class="btn ghost" href="#collect">See what to collect</a>
   </div>
-  <p class="note">Want to discuss? Email shuhuiq＠stanford.edu</p>
+  <p class="note">Join the waitlist: email <span class="mail">shuhuiq＠stanford.edu</span></p>
 </section>
 </main>
 
 <footer class="foot wrap">
   <div class="foot-grid">
-    <section aria-labelledby="f1"><h2 id="f1">On this page</h2><ul><li><a href="#how">How it works</a></li><li><a href="#collect">What to collect</a></li><li><a href="#success">Your success check</a></li><li><a href="#private">Privacy</a></li><li><a href="#faq">Questions</a></li></ul></section>
+    <section aria-labelledby="f1"><h2 id="f1">On this page</h2><ul><li><a href="#how">How it works</a></li><li><a href="#app">The app</a></li><li><a href="#collect">What to collect</a></li><li><a href="#success">Your success check</a></li><li><a href="#private">Privacy</a></li><li><a href="#faq">Questions</a></li></ul></section>
     <section aria-labelledby="f2"><h2 id="f2">Elsewhere</h2><ul><li><a href="example-report.html">Example report</a></li><li><a href="example-report.zh.html" hreflang="zh" lang="zh">示例报告（中文）</a></li><li><a href="../">Home</a></li><li><a href="../projects/#telemetry">Projects</a></li><li><a href="../blog/">Blog</a></li></ul></section>
-    <section aria-labelledby="f3"><h2 id="f3">Contact</h2><p>Want to discuss? Email shuhuiq＠stanford.edu</p><p style="margin-top:var(--sp2)">It is open source: the code is published when the first team asks for it.</p></section>
+    <section aria-labelledby="f3"><h2 id="f3">Contact</h2><p>Join the waitlist: email <span class="mail">shuhuiq＠stanford.edu</span></p></section>
   </div>
   <p class="base"><svg aria-hidden="true"><use href="#mark"/></svg><span>Trace Check-up, made with trace2wm.</span></p>
 </footer>
@@ -721,6 +928,79 @@ html.js .reveal.seen{opacity:1;transform:none}
   if(still||!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("seen")});return}
   var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("seen");io.unobserve(en.target)}})},{rootMargin:"0px 0px -8% 0px"});
   els.forEach(function(e){io.observe(e)});
+})();
+</script>
+<script>
+(function(){
+  var fig=document.getElementById("demo"),out=document.getElementById("demo-out"),more=document.getElementById("demo-more");
+  if(!fig||!out||!more)return;
+  var root=document.documentElement,box=fig.querySelector(".term-scroll"),ctl=fig.querySelector(".term-ctl"),pp=fig.querySelector(".pp"),rp=fig.querySelector(".rp");
+  var end=fig.querySelector(".term-end"),fold=fig.querySelector(".fold"),rp2=fig.querySelector(".rp2"),cap=fig.querySelector(".term-cap");
+  var lines=[].slice.call(fig.querySelectorAll(".term-out .l"));
+  var still=window.matchMedia("(prefers-reduced-motion: reduce)");
+  var zh=/^zh/.test(root.lang);
+  var i=lines.length,timer=0,paused=false,hold=false,touched=false,HOLD=2500;
+  function txt(el){return el.textContent.replace(/\n$/,"")}
+  function has(el,c){return el.classList.contains(c)}
+  function delay(el){
+    var t=txt(el),nx=lines[i];
+    if(has(el,"ok")||/^Running |^正在运行 /.test(t))hold=true;
+    if(/^  (To train on|用来训练)/.test(t))return HOLD;
+    if(hold&&(!nx||!txt(nx).trim()||has(nx,"ask")||has(nx,"head"))&&!/^Running |^正在运行 |^Done:|^完成：/.test(t)){hold=false;return HOLD}
+    if(has(el,"cmd")||has(el,"ask"))return 1000;
+    if(has(el,"dim"))return 700;
+    if(has(el,"head"))return 500;
+    if(has(el,"gap"))return 250;
+    if(!t.trim())return 150;
+    return Math.min(1100,120+5*t.length)}
+  function reading(el){var t=txt(el).trim();if(!t||has(el,"gap"))return 0;
+    if(!zh)return t.split(/\s+/).length/238*60000;
+    var words=(t.match(/[!-~]+/g)||[]).length,chars=t.replace(/[\x00-\x7f]/g,"").replace(/\s/g,"").length;
+    return (words/238+chars/260)*60000}
+  function owed(){var top=box.scrollHeight-box.clientHeight,now=performance.now(),w=0;
+    for(var k=i-1;k>=0;k--){var l=lines[k];if(l.offsetTop<box.scrollTop)break;
+      if(l.seen&&l.offsetTop<top)w=Math.max(w,l.seen+reading(l)+300-now)}
+    return w}
+  function follow(){box.scrollTop=box.scrollHeight}
+  function setPaused(v){paused=v;box.classList.toggle("playing",!v);if(v)pp.setAttribute("data-paused","");else pp.removeAttribute("data-paused")}
+  function done(){clearTimeout(timer);timer=0;setPaused(true);if(document.activeElement===pp)rp.focus({preventScroll:true});pp.hidden=true}
+  function anchor(){var bt=box.getBoundingClientRect(),H=innerHeight,top=Math.max(bt.top,0),bot=Math.min(bt.bottom,H);
+    if(bt.bottom<=0)return fig.nextElementSibling||cap;
+    if(bt.top>=H)return null;
+    for(var k=lines.length-1;k>=0;k--){var r=lines[k].getBoundingClientRect();if(r.height&&r.top>=top-1&&r.top<bot)return lines[k]}
+    return null}
+  function keep(el,change){var y=el?el.getBoundingClientRect().top:0;change();if(el){var d=el.getBoundingClientRect().top-y;if(d)window.scrollBy(0,d)}}
+  function release(){var a=anchor(),f=document.activeElement,inBar=f===box||(f&&ctl.contains(f));
+    keep(a,function(){root.classList.remove("replay");box.removeAttribute("tabindex");more.open=true;end.hidden=false;fold.hidden=false});
+    if(inBar)(seen(rp2)?rp2:rp).focus({preventScroll:true})
+    var y0=scrollY,t0=performance.now();
+    window.addEventListener("wheel",function w(e){window.removeEventListener("wheel",w);if(performance.now()-t0>1500)return;
+      var y=scrollY,dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+      setTimeout(function(){if(scrollY===y&&scrollY===y0)window.scrollBy(0,dy)},60)},{passive:true})}
+  function seen(el){var r=el.getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight}
+  function step(){timer=0;if(paused)return;
+    if(i>=lines.length){done();release();return}
+    var el=lines[i];el.classList.remove("wait");
+    if(i>0){var w=owed();if(w>0){el.classList.add("wait");timer=setTimeout(step,Math.min(w+50,60000));return}}
+    i++;follow();if(el.offsetHeight<=box.clientHeight)el.seen=performance.now();
+    timer=setTimeout(step,delay(el))}
+  function replayPath(){root.classList.add("replay");more.open=true;box.tabIndex=0}
+  function hideAll(){lines.forEach(function(l){l.classList.add("wait");l.seen=0});i=0;hold=false;box.scrollTop=0}
+  function start(){clearTimeout(timer);timer=0;end.hidden=true;replayPath();hideAll();pp.hidden=false;setPaused(false);step()}
+  function pause(){if(timer||!paused){clearTimeout(timer);timer=0;setPaused(true)}}
+  pp.addEventListener("click",function(){touched=true;if(paused){setPaused(false);follow();step()}else pause()});
+  rp.addEventListener("click",function(){touched=true;start()});
+  rp2.addEventListener("click",function(){touched=true;start();fig.scrollIntoView({block:"nearest"});rp.focus({preventScroll:true})});
+  fold.addEventListener("click",function(){var s=more.querySelector("summary");keep(cap,function(){more.open=false});s.focus({preventScroll:true})});
+  more.addEventListener("toggle",function(){fold.hidden=!more.open});
+  box.addEventListener("focus",function(){if(i<lines.length&&!paused)pause()});
+  ctl.hidden=false;
+  if(!root.classList.contains("replay")){setPaused(true);pp.hidden=true;return}
+  replayPath();hideAll();setPaused(true);lines[0].classList.remove("wait");i=1;
+  var io=new IntersectionObserver(function(es){if(es[0].intersectionRatio>=.95){io.disconnect();if(!touched){lines[0].seen=performance.now();setPaused(false);step()}}},{threshold:[.95,1]});
+  io.observe(box);
+  if(still.addEventListener)still.addEventListener("change",function(){if(still.matches&&i<lines.length){clearTimeout(timer);timer=0;
+    lines.forEach(function(l){l.classList.remove("wait")});i=lines.length;done();root.classList.remove("replay");box.removeAttribute("tabindex");more.open=false}});
 })();
 </script>
 <script>
@@ -772,6 +1052,15 @@ html.js .reveal.seen{opacity:1;transform:none}
   var dark=window.matchMedia("(prefers-color-scheme: dark)");if(dark.addEventListener)dark.addEventListener("change",function(){tokens();last=0});
   cv.addEventListener("webglcontextlost",function(e){e.preventDefault();stop();cv.classList.remove("on")});
   go();
+})();
+</script>
+<script>
+(function(){
+  document.querySelectorAll("span.mail").forEach(function(s){
+    var a=document.createElement("a");a.href="#";a.className="mail";a.textContent=s.textContent;
+    a.addEventListener("click",function(e){e.preventDefault();location.href="mailto:"+a.textContent.replace("\uff20","@")+"?subject="+encodeURIComponent("Trace Check-up waitlist")});
+    s.replaceWith(a);
+  });
 })();
 </script>
 </body>
